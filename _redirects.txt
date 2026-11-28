@@ -1,0 +1,2 @@
+https://armeriamalaquia.netlify.app/* https://armeriamalaquia.com.ar/:splat 301!
+http://armeriamalaquia.netlify.app/* https://armeriamalaquia.com.ar/:splat 301!

@@ -4106,26 +4106,26 @@ input, select, textarea {
     };
 
     function loadStats() {
-      sessionSource = detectTrafficSource();
-      try {
-        const raw = localStorage.getItem(STATS_KEY);
-        if (raw) {
-          stats = JSON.parse(raw);
-          stats.totalVisits = (stats.totalVisits || 0) + 1;
-          stats.sessions = (stats.sessions || 0) + 1;
-          stats.sources = stats.sources || {};
-          stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
-          saveStats();
-          return;
-        }
-      } catch (e) {}
-      stats = createDemoStats();
-      stats.totalVisits += 1;
-      stats.sessions += 1;
-      stats.uniqueVisitors += 1;
+  sessionSource = detectTrafficSource();
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    if (raw) {
+      stats = JSON.parse(raw);
+      stats.totalVisits = (stats.totalVisits || 0) + 1;
+      stats.sessions = (stats.sessions || 0) + 1;
+      stats.sources = stats.sources || {};
       stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
       saveStats();
+      return;
     }
+  } catch (e) {}
+  stats = createZeroStats();
+  stats.totalVisits += 1;
+  stats.sessions += 1;
+  stats.uniqueVisitors += 1;
+  stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
+  saveStats();
+}
 
     function saveStats() {
       try {

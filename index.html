@@ -1076,17 +1076,10 @@ input, select, textarea {
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <span id="statsModeBadge" class="px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-semibold">
-              Incluye base demo + actividad real
-            </span>
             <button id="copyUtmLinksBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-300 transition">
               Copiar Links con Seguimiento (UTM)
-            </button>
-            <button id="simulateTrafficBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0d1117] hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-              + Simular tráfico de prueba
-            </button>
             <button id="resetStatsZeroBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/40 text-xs font-bold text-rose-200 transition">
-              Reiniciar métricas a cero (modo real)
+              Reiniciar métricas a cero
             </button>
           </div>
         </div>
@@ -4106,26 +4099,26 @@ input, select, textarea {
     };
 
     function loadStats() {
-  sessionSource = detectTrafficSource();
-  try {
-    const raw = localStorage.getItem(STATS_KEY);
-    if (raw) {
-      stats = JSON.parse(raw);
-      stats.totalVisits = (stats.totalVisits || 0) + 1;
-      stats.sessions = (stats.sessions || 0) + 1;
-      stats.sources = stats.sources || {};
+      sessionSource = detectTrafficSource();
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (raw) {
+          stats = JSON.parse(raw);
+          stats.totalVisits = (stats.totalVisits || 0) + 1;
+          stats.sessions = (stats.sessions || 0) + 1;
+          stats.sources = stats.sources || {};
+          stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
+          saveStats();
+          return;
+        }
+      } catch (e) {}
+      stats = createZeroStats();
+      stats.totalVisits += 1;
+      stats.sessions += 1;
+      stats.uniqueVisitors += 1;
       stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
       saveStats();
-      return;
     }
-  } catch (e) {}
-  stats = createZeroStats();
-  stats.totalVisits += 1;
-  stats.sessions += 1;
-  stats.uniqueVisitors += 1;
-  stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
-  saveStats();
-}
 
     function saveStats() {
       try {
@@ -4591,15 +4584,6 @@ input, select, textarea {
 
     function renderStatsView() {
       if (!stats) return;
-
-      const badge = document.getElementById("statsModeBadge");
-      if (stats.isDemoSeeded) {
-        badge.textContent = "Incluye base demo + actividad real";
-        badge.className = "px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-semibold";
-      } else {
-        badge.textContent = "Modo Real · Métricas en cero";
-        badge.className = "px-3 py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold";
-      }
 
       document.getElementById("currentSessionSource").textContent = sessionSource;
 
@@ -5438,36 +5422,13 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         document.body.removeChild(ta);
         showToast("Links UTM copiados para WhatsApp, Instagram y Foros");
       });
-      document.getElementById("simulateTrafficBtn").addEventListener("click", () => {
-        stats.totalVisits += 24;
-        stats.uniqueVisitors += 15;
-        stats.sessions += 19;
-        stats.totalDwellSeconds += 3420;
-        stats.sources["WhatsApp"] = (stats.sources["WhatsApp"] || 0) + 9;
-        stats.sources["Google / Buscadores"] = (stats.sources["Google / Buscadores"] || 0) + 8;
-        stats.sources["FullAventura / Foros"] = (stats.sources["FullAventura / Foros"] || 0) + 7;
-
-        catalog.slice(0, 6).forEach((item, i) => {
-          const p = ensureProductStat(item.id);
-          p.views += (6 - i) * 2;
-          if (i % 2 === 0) {
-            p.waClicks += 2;
-            stats.waClicksTotal = (stats.waClicksTotal || 0) + 2;
-          }
-          p.lastVisit = "Simulación";
-        });
-        saveStats();
-        renderStatsView();
-        renderGrid();
-        showToast("Tráfico de prueba agregado a las estadísticas");
-      });
-
+      
       document.getElementById("resetStatsZeroBtn").addEventListener("click", () => {
         stats = createZeroStats();
         saveStats();
         renderStatsView();
         renderGrid();
-        showToast("Métricas reiniciadas a cero en modo real");
+        showToast("Métricas reiniciadas a cero");
       });
 
       document.addEventListener("keydown", e => {

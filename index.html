@@ -1013,13 +1013,29 @@
       <p class="text-xs text-[#d6cbb8]">
         Ingresá el PIN de la armería para habilitar la edición de precios, ofertas, fotos, importación CSV y panel de estadísticas.
       </p>
-      <form id="adminPinForm" class="space-y-3" data-gtm-form-interact-id="0">
-        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN de acceso" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#2e261d] text-center text-lg tracking-[0.35em] font-bold text-[#d8b679] focus:outline-none focus:border-[#d8b679]" data-gtm-form-interact-field-id="0">
-        <p id="adminPinError" class="hidden text-xs text-rose-400 text-center font-semibold">PIN incorrecto. Intentá nuevamente.</p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8b679] hover:bg-[#ead2a1] text-[#080808] font-bold text-xs transition">
-          Desbloquear Panel Admin
-        </button>
-      </form>
+      <form id="adminPinForm" class="space-y-3">
+  <input
+    id="adminEmailInput"
+    type="email"
+    value="ventasarmeriamalaquia@gmail.com"
+    placeholder="Correo administrador"
+    required
+    class="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#2e261d] text-xs text-white focus:outline-none focus:border-[#d8b679]"
+  >
+  <input
+    id="adminPasswordInput"
+    type="password"
+    placeholder="Contraseña"
+    required
+    class="w-full px-3.5 py-2.5 rounded-xl bg-[#080808] border border-[#2e261d] text-xs text-white focus:outline-none focus:border-[#d8b679]"
+  >
+  <p id="adminPinError" class="hidden text-xs text-rose-400 text-center font-semibold">
+    Correo o contraseña incorrectos.
+  </p>
+  <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8b679] hover:bg-[#ead2a1] text-[#080808] font-bold text-xs transition">
+    Iniciar Sesión Admin
+  </button>
+</form>
     </div>
   </div>
 
@@ -1303,95 +1319,73 @@
 
   <!-- Firebase Cloud Sync (Realtime Catalog Persistence) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-const MALAQUIA_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAI2aBkdpUci8mIIZwQQnN854gLfLZozTs",
-  authDomain: "armeria-malaquia.firebaseapp.com",
-  projectId: "armeria-malaquia",
-  storageBucket: "armeria-malaquia.firebasestorage.app",
-  messagingSenderId: "413460853545",
-  appId: "1:413460853545:web:87263bdf61fdef360dbd38",
-  measurementId: "G-MXSELTMV0M"
-};
-    window.cloudSync = {
-      ready: false,
-      saveItem: null,
-      deleteItem: null,
-      syncAll: null
-    };
+  const MALAQUIA_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAI2aBkdpUci8mIIZwQQnN854gLfLZozTs",
+    authDomain: "armeria-malaquia.firebaseapp.com",
+    projectId: "armeria-malaquia",
+    storageBucket: "armeria-malaquia.firebasestorage.app",
+    messagingSenderId: "413460853545",
+    appId: "1:413460853545:web:87263bdf61fdef360dbd38",
+    measurementId: "G-MXSELTMV0M"
+  };
 
-    async function initCloudStorage() {
-      try {
-        const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
-          ? JSON.parse(__firebase_config)
-          : MALAQUIA_FIREBASE_CONFIG;
-        const appId = typeof __app_id !== "undefined" ? __app_id : "armeria-malaquia-default";
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+  const ADMIN_EMAIL = "ventasarmeriamalaquia@gmail.com";
 
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+  const app = initializeApp(MALAQUIA_FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const appId = typeof __app_id !== "undefined" ? __app_id : "armeria-malaquia-default";
+  const itemsCol = collection(db, "artifacts", appId, "public", "data", "catalog_items");
 
-        const user = auth.currentUser;
-        if (!user) return;
+  window.adminAuth = {
+    login: (email, password) => signInWithEmailAndPassword(auth, email.trim(), password),
+    logout: () => signOut(auth)
+  };
 
-        const itemsCol = collection(db, "artifacts", appId, "public", "data", "catalog_items");
-
-        window.cloudSync.saveItem = async (item) => {
-          if (!auth.currentUser || !item || !item.id) return;
-          const cleanItem = JSON.parse(JSON.stringify(item));
-          await setDoc(doc(db, "artifacts", appId, "public", "data", "catalog_items", String(item.id)), cleanItem);
-        };
-
-        window.cloudSync.deleteItem = async (itemId) => {
-          if (!auth.currentUser || !itemId) return;
-          await deleteDoc(doc(db, "artifacts", appId, "public", "data", "catalog_items", String(itemId)));
-        };
-
-        window.cloudSync.syncAll = async (itemsList) => {
-          if (!auth.currentUser || !Array.isArray(itemsList)) return;
-          for (const item of itemsList) {
-            await window.cloudSync.saveItem(item);
-          }
-        };
-
-        window.cloudSync.ready = true;
-
-        onSnapshot(
-          itemsCol,
-          (snapshot) => {
-            if (snapshot.empty) {
-              if (typeof window.onCloudInitialSeed === "function") {
-                window.onCloudInitialSeed();
-              }
-              return;
-            }
-            const cloudItems = [];
-            snapshot.forEach((docSnap) => {
-              cloudItems.push(docSnap.data());
-            });
-            if (typeof window.onCloudCatalogUpdate === "function" && cloudItems.length > 0) {
-              window.onCloudCatalogUpdate(cloudItems);
-            }
-          },
-          (err) => {
-            console.warn("Sync warning:", err);
-          }
-        );
-      } catch (e) {
-        console.warn("Cloud init fallback:", e);
-      }
+  onAuthStateChanged(auth, (user) => {
+    const isAuthorizedAdmin = Boolean(
+      user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+    );
+    if (typeof applyAdminState === "function") {
+      applyAdminState(isAuthorizedAdmin);
     }
+  });
 
-    initCloudStorage();
-  </script>
+  onSnapshot(
+    itemsCol,
+    (snapshot) => {
+      if (snapshot.empty) {
+        if (typeof window.onCloudInitialSeed === "function") {
+          window.onCloudInitialSeed();
+        }
+        return;
+      }
+      const cloudItems = [];
+      snapshot.forEach((docSnap) => {
+        cloudItems.push(docSnap.data());
+      });
+      if (typeof window.onCloudCatalogUpdate === "function" && cloudItems.length > 0) {
+        window.onCloudCatalogUpdate(cloudItems);
+      }
+    },
+    (err) => {
+      console.warn("Sync warning:", err);
+    }
+  );
+</script>
 
   <!-- Embedded Catalog Data Store (Safe JSON container) -->
   <script id="embeddedCatalogJson" type="application/json">
@@ -4609,50 +4603,66 @@ const MALAQUIA_FIREBASE_CONFIG = {
       renderAll();
 
       const pinModal = document.getElementById("adminPinModal");
-      const pinInput = document.getElementById("adminPinInput");
-      const pinError = document.getElementById("adminPinError");
+const emailInput = document.getElementById("adminEmailInput");
+const passwordInput = document.getElementById("adminPasswordInput");
+const pinError = document.getElementById("adminPinError");
 
-      function handleAdminToggle() {
-        if (isAdminMode) {
-          sessionStorage.removeItem(ADMIN_SESSION_KEY);
-          applyAdminState(false);
-          showToast("Modo Administrador bloqueado");
-        } else {
-          pinError.classList.add("hidden");
-          pinInput.value = "";
-          pinModal.classList.remove("hidden");
-          pinModal.classList.add("flex");
-          setTimeout(() => pinInput.focus(), 50);
-        }
+function closePinModal() {
+  pinModal.classList.add("hidden");
+  pinModal.classList.remove("flex");
+}
+
+async function handleAdminToggle() {
+  if (isAdminMode) {
+    try {
+      if (window.adminAuth && typeof window.adminAuth.logout === "function") {
+        await window.adminAuth.logout();
       }
+      applyAdminState(false);
+      showToast("Sesión de administrador cerrada");
+    } catch (err) {
+      showToast("No se pudo cerrar la sesión");
+    }
+  } else {
+    pinError.classList.add("hidden");
+    if (emailInput && !emailInput.value.trim()) {
+      emailInput.value = "ventasarmeriamalaquia@gmail.com";
+    }
+    if (passwordInput) passwordInput.value = "";
+    pinModal.classList.remove("hidden");
+    pinModal.classList.add("flex");
+    setTimeout(() => (passwordInput || emailInput)?.focus(), 50);
+  }
+}
 
-      document.getElementById("adminLockBtn").addEventListener("click", handleAdminToggle);
-      document.getElementById("adminLockBtnMobile").addEventListener("click", handleAdminToggle);
-      document.getElementById("closePinModalBtn").addEventListener("click", () => {
-        pinModal.classList.add("hidden");
-        pinModal.classList.remove("flex");
-      });
-      pinModal.addEventListener("click", e => {
-        if (e.target.id === "adminPinModal") {
-          pinModal.classList.add("hidden");
-          pinModal.classList.remove("flex");
-        }
-      });
+document.getElementById("adminLockBtn").addEventListener("click", handleAdminToggle);
+document.getElementById("adminLockBtnMobile").addEventListener("click", handleAdminToggle);
+document.getElementById("closePinModalBtn").addEventListener("click", closePinModal);
+pinModal.addEventListener("click", (e) => {
+  if (e.target.id === "adminPinModal") closePinModal();
+});
 
-      document.getElementById("adminPinForm").addEventListener("submit", e => {
-        e.preventDefault();
-        if (pinInput.value.trim() === ADMIN_PIN) {
-          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-          applyAdminState(true);
-          pinModal.classList.add("hidden");
-          pinModal.classList.remove("flex");
-          showToast("Modo Administrador desbloqueado");
-        } else {
-          pinError.classList.remove("hidden");
-          pinInput.value = "";
-          pinInput.focus();
-        }
-      });
+document.getElementById("adminPinForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  pinError.classList.add("hidden");
+  const email = emailInput ? emailInput.value.trim() : "";
+  const password = passwordInput ? passwordInput.value : "";
+
+  try {
+    if (!window.adminAuth || typeof window.adminAuth.login !== "function") {
+      throw new Error("Auth not ready");
+    }
+    await window.adminAuth.login(email, password);
+    closePinModal();
+    showToast("Sesión de administrador iniciada");
+  } catch (err) {
+    pinError.classList.remove("hidden");
+    if (passwordInput) {
+      passwordInput.value = "";
+      passwordInput.focus();
+    }
+  }
+});
 
       document.getElementById("navCatalogBtn").addEventListener("click", () => setTopView("catalog"));
       document.getElementById("navStatsBtn").addEventListener("click", () => setTopView("stats"));

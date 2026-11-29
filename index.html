@@ -1427,6 +1427,9 @@
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import {
     getFirestore,
+    doc,
+    setDoc,
+    deleteDoc,
     collection,
     onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1452,6 +1455,25 @@
   window.adminAuth = {
     login: (email, password) => signInWithEmailAndPassword(auth, email.trim(), password),
     logout: () => signOut(auth)
+  };
+
+  window.cloudSync = {
+    ready: true,
+    saveItem: async (item) => {
+      if (!auth.currentUser || !item || !item.id) return;
+      const cleanItem = JSON.parse(JSON.stringify(item));
+      await setDoc(doc(db, "artifacts", appId, "public", "data", "catalog_items", String(item.id)), cleanItem);
+    },
+    deleteItem: async (itemId) => {
+      if (!auth.currentUser || !itemId) return;
+      await deleteDoc(doc(db, "artifacts", appId, "public", "data", "catalog_items", String(itemId)));
+    },
+    syncAll: async (itemsList) => {
+      if (!auth.currentUser || !Array.isArray(itemsList)) return;
+      for (const item of itemsList) {
+        await window.cloudSync.saveItem(item);
+      }
+    }
   };
 
   onAuthStateChanged(auth, (user) => {

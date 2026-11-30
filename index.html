@@ -1548,6 +1548,10 @@ input, select, textarea {
     }
   };
 
+  // Always start this page in visitor mode: clear any restored Firebase session.
+  // Administrator must explicitly sign in again after each page load.
+  await signOut(auth).catch(() => {});
+
   onAuthStateChanged(auth, (user) => {
     const isAuthorizedAdmin = Boolean(
       user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()

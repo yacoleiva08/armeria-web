@@ -1484,7 +1484,9 @@ input, select, textarea {
     getAuth,
     signInWithEmailAndPassword,
     signOut,
-    onAuthStateChanged
+    onAuthStateChanged,
+    setPersistence,
+    browserSessionPersistence
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import {
     getFirestore,
@@ -1514,7 +1516,11 @@ input, select, textarea {
   const itemsCol = collection(db, "artifacts", appId, "public", "data", "catalog_items");
 
   window.adminAuth = {
-    login: (email, password) => signInWithEmailAndPassword(auth, email.trim(), password),
+    // La sesión administrativa se limita a la sesión del navegador, no a persistencia indefinida.
+    login: async (email, password) => {
+      await setPersistence(auth, browserSessionPersistence);
+      return signInWithEmailAndPassword(auth, email.trim(), password);
+    },
     logout: () => signOut(auth)
   };
 

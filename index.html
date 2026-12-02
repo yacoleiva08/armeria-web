@@ -1285,7 +1285,10 @@ input, select, textarea {
           <div>
             <label for="formCategory" class="block text-xs font-semibold text-slate-300 mb-1">Categoría *</label>
             <select id="formCategory" required="" class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="Armas">Armas</option>
+              <option value="Fusiles">Fusiles</option>
+              <option value="Carabinas">Carabinas</option>
+              <option value="Escopetas">Escopetas</option>
+              <option value="Armas Cortas">Armas Cortas</option>
               <option value="Municiones">Municiones</option>
               <option value="Óptica">Óptica</option>
               <option value="Térmicos">Térmicos</option>
@@ -3770,7 +3773,9 @@ input, select, textarea {
 
       const txt = `${item.category} ${item.name} ${item.spec || ""} ${item.caliber}`.toLowerCase();
 
-      if (item.category === "Armas" && txt.includes("escopeta")) {
+      const isFirearm = ["Fusiles", "Carabinas", "Escopetas", "Armas Cortas"].includes(item.category);
+
+      if (item.category === "Escopetas" || (isFirearm && txt.includes("escopeta"))) {
         return `
           <svg viewBox="0 0 280 95" class="w-full h-full p-3 text-[#d8b679]" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 68 L62 52 L112 52 L112 42 L258 42 L258 47 L175 47 L175 56 L128 56 L112 64 L78 64 L52 78 L18 76 Z" fill="#d8b679" fill-opacity="0.14" />
@@ -3780,7 +3785,7 @@ input, select, textarea {
           </svg>`;
       }
 
-      if (item.category === "Armas" && (txt.includes("pistola") || txt.includes("revólver") || txt.includes("corta"))) {
+      if (item.category === "Armas Cortas" || (isFirearm && (txt.includes("pistola") || txt.includes("revólver") || txt.includes("corta")))) {
         return `
           <svg viewBox="0 0 220 100" class="w-full h-full p-3 text-[#d8b679]" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M58 26 L166 26 L172 34 L166 44 L112 44 L98 84 L68 84 L78 46 L58 44 Z" fill="#d8b679" fill-opacity="0.15" />
@@ -3790,7 +3795,7 @@ input, select, textarea {
           </svg>`;
       }
 
-      if (item.category === "Armas") {
+      if (isFirearm) {
         return `
           <svg viewBox="0 0 280 95" class="w-full h-full p-3 text-[#d8b679]" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 68 L64 49 L115 49 L115 41 L264 41 L264 45 L188 45 L176 54 L124 54 L112 63 L80 63 L50 78 L14 76 Z" fill="#d8b679" fill-opacity="0.15" />
@@ -3859,19 +3864,22 @@ input, select, textarea {
         </svg>`;
     }
 
-    const CATEGORIES = [
-      { id: "ALL", label: "Todo el Catálogo" },
-      { id: "Armas", label: "Armas" },
-      { id: "Municiones", label: "Municiones" },
-      { id: "Óptica", label: "Óptica" },
-      { id: "Térmicos", label: "Térmicos" },
-      { id: "Accesorios", label: "Accesorios" },
-      { id: "Anillas", label: "Anillas" },
-      { id: "Montajes y Rieles", label: "Montajes y Rieles" },
-      { id: "Indumentaria", label: "Indumentaria" },
-      { id: "Gorras", label: "Gorras" },
-      { id: "Limpieza y Mantenimiento", label: "Limpieza y Mantenimiento" }
-    ];
+          const CATEGORIES = [
+        { id: "ALL", label: "Todo el Catálogo" },
+        { id: "Fusiles", label: "Fusiles" },
+        { id: "Carabinas", label: "Carabinas" },
+        { id: "Escopetas", label: "Escopetas" },
+        { id: "Armas Cortas", label: "Armas Cortas" },
+        { id: "Municiones", label: "Municiones" },
+        { id: "Óptica", label: "Óptica" },
+        { id: "Térmicos", label: "Térmicos" },
+        { id: "Accesorios", label: "Accesorios" },
+        { id: "Anillas", label: "Anillas" },
+        { id: "Montajes y Rieles", label: "Montajes y Rieles" },
+        { id: "Indumentaria", label: "Indumentaria" },
+        { id: "Gorras", label: "Gorras" },
+        { id: "Limpieza y Mantenimiento", label: "Limpieza y Mantenimiento" }
+      ];
 
     const QUICK_CALIBERS = [".308 Win", ".30-06 Sprg", ".270 Win", ".243 Win", ".300 Win Mag", "6,5 Creedmoor", ".223 Rem", ".22 LR", ".17 HMR", "Cal. 12/70"];
 
@@ -3983,19 +3991,60 @@ input, select, textarea {
         products: productStats
       };
     }
+function autoClassifyWeapon(item) {
+      if (!item || item.category !== "Armas") return item;
+      const text = `${item.name || ""} ${item.spec || ""} ${item.caliber || ""}`.toLowerCase();
 
+      if (
+        text.includes("escopeta") ||
+        text.includes("yuxtapuesta") ||
+        text.includes("superpuesta") ||
+        text.includes("12/70") ||
+        text.includes("12uab") ||
+        text.includes("16/70") ||
+        text.includes("20/70") ||
+        text.includes("cal. 28") ||
+        text.includes("cal. 32") ||
+        text.includes("cal. 36")
+      ) {
+        return { ...item, category: "Escopetas" };
+      }
+
+      if (
+        text.includes("pistola") ||
+        text.includes("revólver") ||
+        text.includes("revolver") ||
+        text.includes("9mm") ||
+        text.includes("9 mm") ||
+        text.includes(".45") ||
+        text.includes(".40") ||
+        text.includes(".380") ||
+        text.includes(".38") ||
+        text.includes(".357") ||
+        text.includes(".44 mag")
+      ) {
+        return { ...item, category: "Armas Cortas" };
+      }
+
+      if (text.includes("carabina")) {
+        return { ...item, category: "Carabinas" };
+      }
+
+      return { ...item, category: "Fusiles" };
+    }
     function loadCatalog() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            catalog = parsed;
+            catalog = parsed.map(autoClassifyWeapon);
+            saveCatalog();
             return;
           }
         }
       } catch (e) {}
-      catalog = [...INITIAL_CATALOG];
+      catalog = INITIAL_CATALOG.map(autoClassifyWeapon);
     }
 
     function saveCatalog() {
@@ -4038,7 +4087,7 @@ input, select, textarea {
         if (ib === -1) return 1;
         return ia - ib;
       });
-      catalog = cloudItems;
+      catalog = cloudItems.map(autoClassifyWeapon);
       saveCatalog();
       updateDynamicSelects();
       renderAll();
@@ -4266,7 +4315,8 @@ input, select, textarea {
         btn.addEventListener("click", () => {
           const clicked = btn.dataset.cal;
           state.caliber = state.caliber === clicked ? "ALL" : clicked;
-          if (state.caliber !== "ALL" && state.category !== "ALL" && state.category !== "Municiones") {
+          const nonCaliberCats = ["Óptica", "Térmicos", "Accesorios", "Anillas", "Montajes y Rieles", "Indumentaria", "Gorras", "Limpieza y Mantenimiento"];
+          if (state.caliber !== "ALL" && nonCaliberCats.includes(state.category)) {
             state.category = "ALL";
           }
           updateDynamicSelects();
@@ -4591,7 +4641,7 @@ input, select, textarea {
       });
 
       const weapons = enriched
-        .filter(i => i.category === "Armas")
+        .filter(i => ["Fusiles", "Carabinas", "Escopetas", "Armas Cortas"].includes(i.category))
         .sort((a, b) => b.views - a.views)
         .slice(0, 6);
 

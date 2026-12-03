@@ -5461,6 +5461,75 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         }
       });
     });
+    (function () {
+  let openedFromHash = false;
+
+  function tryOpenProductFromHash() {
+    if (openedFromHash || !Array.isArray(window.catalog) && typeof catalog === "undefined") return;
+    const list = typeof catalog !== "undefined" ? catalog : [];
+    const rawHash = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+    if (!rawHash || list.length === 0) return;
+
+    const item = list.find(prod => String(prod.id) === rawHash);
+    if (item && typeof openProductModal === "function") {
+      openedFromHash = true;
+      if (typeof trackProductView === "function") trackProductView(item);
+      openProductModal(item);
+    }
+  }
+
+  const origOpen = typeof openProductModal === "function" ? openProductModal : null;
+  if (origOpen) {
+    window.openProductModal = function (item) {
+      origOpen(item);
+      if (item && item.id) {
+        history.replaceState(null, "", `#${encodeURIComponent(item.id)}`);
+      }
+    };
+  }
+
+  const origClose = typeof closeProductModal === "function" ? closeProductModal : null;
+  if (origClose) {
+    window.closeProductModal = function () {
+      origClose();
+      if (window.location.hash) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    };
+  }
+
+  const origCloudUpdate = window.onCloudCatalogUpdate;
+  window.onCloudCatalogUpdate = function (cloudItems) {
+    if (typeof origCloudUpdate === "function") origCloudUpdate(cloudItems);
+    tryOpenProductFromHash();
+  };
+
+  const origCloudSeed = window.onCloudInitialSeed;
+  window.onCloudInitialSeed = function () {
+    if (typeof origCloudSeed === "function") origCloudSeed();
+    tryOpenProductFromHash();
+  };
+
+  const copyBtn = document.getElementById("copyInquiryBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      if (typeof currentModalItem === "undefined" || !currentModalItem) return;
+      const directUrl = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(currentModalItem.id)}`;
+      const priceStr = typeof formatPrice === "function" ? formatPrice(currentModalItem) : "";
+      const text = `${currentModalItem.brand} ${currentModalItem.name} (${currentModalItem.caliber}) ${priceStr}\n${directUrl}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (typeof showToast === "function") showToast("Link directo copiado");
+    });
+  }
+
+  window.addEventListener("load", () => setTimeout(tryOpenProductFromHash, 150));
+  window.addEventListener("hashchange", () => {
+    openedFromHash = false;
+    tryOpenProductFromHash();
+  });
+})();
   </script>
 
 <iframe ng-non-bindable="" frameborder="0" hspace="0" marginheight="0" marginwidth="0" scrolling="no" tabindex="-1" vspace="0" width="100%" aria-hidden="true" id="I0_1795788078022" name="I0_1795788078022" src="https://armeria-malaquia.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyAI2aBkdpUci8mIIZwQqNN054gLfLZozTs&amp;appName=%5BDEFAULT%5D&amp;v=11.6.1&amp;eid=p&amp;usegapi=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.es.RgGbPqkP4qc.O%2Fd%3D1%2Frs%3DAHpOoo-MKCVvOjBPfekWEswN0cuMQf1MmQ%2Fm%3D__features__#id=I0_1795788078022&amp;_gfid=I0_1795788078022&amp;parent=https%3A%2F%2Farmeriamalaquia.com.ar&amp;pfname=&amp;rpctoken=28158522" style="position: absolute; top: -100px; width: 1px; height: 1px;"></iframe></body></html>

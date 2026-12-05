@@ -5121,7 +5121,11 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         const price = rawPrice !== "" && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
         const rawOldPrice = document.getElementById("formOldPrice").value.trim();
         const oldPrice = rawOldPrice !== "" && !isNaN(Number(rawOldPrice)) ? Number(rawOldPrice) : null;
-        const imageUrl = document.getElementById("formImageUrl").value.trim() || null;
+        let imageUrl = document.getElementById("formImageUrl").value.trim() || null;
+        if (imageUrl && imageUrl.startsWith("data:image/")) {
+          showToast("No se guardan imágenes en base64. Usá una ruta img/... o URL.");
+          return;
+        }
         const description = document.getElementById("formDescription").value.trim() || `${brand} ${name} (${caliber}). Disponible en Armería Malaquia.`;
 
         if (editId) {
@@ -5158,40 +5162,79 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         closeProductFormModal();
       });
 
-      document.getElementById("formImageFile").addEventListener("change", e => {
+      document.getElementById("formImageFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            // Optimización automática para fotos elegidas desde celular o computadora.
-            // Se limita el ancho y se convierte a WebP; si el navegador no lo admite,
-            // se usa JPEG comprimido como alternativa.
-            const canvas = document.createElement("canvas");
-            const maxW = 640;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d", { alpha: false });
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-            let compressed = canvas.toDataURL("image/webp", 0.76);
-            // Algunos navegadores antiguos ignoran el formato solicitado y devuelven PNG.
-            if (!compressed.startsWith("data:image/webp")) {
-              compressed = canvas.toDataURL("image/jpeg", 0.76);
-            }
-            document.getElementById("formImageUrl").value = compressed;
-            document.getElementById("formImagePreview").src = compressed;
-            document.getElementById("formImagePreviewBox").classList.remove("hidden");
-            document.getElementById("clearImageBtn").classList.remove("hidden");
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxW = 800;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const rawRef =
+        document.getElementById("editItemId").value.trim() ||
+        document.getElementById("formName").value.trim() ||
+        "producto";
+      const safeName = rawRef
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "producto";
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return;
+
+          const isWebp = blob.type === "image/webp";
+          const ext = isWebp ? "webp" : "jpg";
+          const fileName = `${safeName}.${ext}`;
+          const suggestedPath = `img/${fileName}`;
+
+          // Descarga la imagen comprimida en el dispositivo para subirla a GitHub (carpeta img/)
+          const downloadUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = downloadUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
+
+          // Guarda solo la ruta corta en formImageUrl (nunca el base64)
+          const urlInput = document.getElementById("formImageUrl");
+          urlInput.value = suggestedPath;
+
+          // Vista previa local temporal sin contaminar el campo que va a Firestore
+          const previewImg = document.getElementById("formImagePreview");
+          const prevSrc = previewImg.dataset.objectUrl;
+          if (prevSrc) URL.revokeObjectURL(prevSrc);
+          const localPreviewUrl = URL.createObjectURL(blob);
+          previewImg.dataset.objectUrl = localPreviewUrl;
+          previewImg.src = localPreviewUrl;
+
+          document.getElementById("formImagePreviewBox").classList.remove("hidden");
+          document.getElementById("clearImageBtn").classList.remove("hidden");
+
+          const kb = (blob.size / 1024).toFixed(1);
+          showToast(`Comprimida (${kb} KB) y descargada como ${fileName}. Subila a img/ en GitHub.`);
+        },
+        "image/webp",
+        0.78
+      );
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
 
       document.getElementById("formImageUrl").addEventListener("input", e => {
         const val = e.target.value.trim();

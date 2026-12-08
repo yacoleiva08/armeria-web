@@ -312,29 +312,27 @@ input, select, textarea {
       <!-- Top View Switcher & Category Tabs -->
       <div class="mt-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-1">
         <nav aria-label="Categorías" class="flex flex-wrap items-center gap-1.5 flex-1" id="categoryTabs">
-          <button type="button" data-cat="ALL" class="cat-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+          <button type="button" data-cat="ALL" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#d8b679] text-[#080808] shadow-md shadow-[#d8b679]/20">
             <span>Todo el Catálogo</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#080808] text-[#a89b84]">166</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#080808]/20 text-[#080808]">166</span>
           </button>
-        
-          <button type="button" data-cat="Armas" class="cat-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
-            <span>Armas</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#080808] text-[#a89b84]">67</span>
+          <button type="button" data-cat="Fusiles" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+            <span>Fusiles</span>
           </button>
-        
-          <button type="button" data-cat="Municiones" class="cat-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#d8b679] text-[#080808] shadow-md shadow-[#d8b679]/20">
+          <button type="button" data-cat="Carabinas" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+            <span>Carabinas</span>
+          </button>
+          <button type="button" data-cat="Escopetas" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+            <span>Escopetas</span>
+          </button>
+          <button type="button" data-cat="Municiones" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
             <span>Municiones</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#080808]/20 text-[#080808]">54</span>
           </button>
-        
-          <button type="button" data-cat="Óptica" class="cat-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+          <button type="button" data-cat="Óptica" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
             <span>Óptica</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#080808] text-[#a89b84]">16</span>
           </button>
-        
-          <button type="button" data-cat="Térmicos" class="cat-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
+          <button type="button" data-cat="Térmicos" class="cat-tab-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition bg-[#141414] text-[#d6cbb8] border border-[#2e261d] hover:border-[#6b4f34] hover:text-white">
             <span>Térmicos</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#080808] text-[#a89b84]">29</span>
           </button>
         </nav>
 
@@ -426,18 +424,33 @@ input, select, textarea {
       </section>
 
       <!-- 4 TARJETAS VISUALES DE CATEGORÍAS CON ELEVACIÓN -->
-      <section aria-label="Accesos por categoría" class="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <section aria-label="Accesos por categoría" class="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
         <button
           type="button"
-          onclick="filtrarDesdeTarjeta('Armas')"
+          onclick="filtrarDesdeTarjeta('Fusiles')"
           class="group rounded-2xl overflow-hidden border border-[#2e261d] hover:border-[#d8b679] bg-[#11100e] shadow-lg hover:shadow-[#d8b679]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col"
         >
           <div class="w-full h-32 sm:h-40 overflow-hidden relative">
-            <img loading="lazy" decoding="async" src="assets/img/cat-armas.webp" alt="Armas" class="w-full h-[125%] object-cover object-top group-hover:scale-110 transition-transform duration-500" />
+            <img loading="lazy" decoding="async" src="assets/img/cat-armas.webp" alt="Fusiles" class="w-full h-[125%] object-cover object-top group-hover:scale-110 transition-transform duration-500" />
             <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#11100e] to-transparent"></div>
           </div>
           <div class="w-full py-3 px-3 flex items-center justify-center gap-2 bg-[#11100e] border-t border-[#2e261d]/60">
-            <span class="text-xs sm:text-sm font-extrabold tracking-wider text-white group-hover:text-[#d8b679] uppercase transition-colors">ARMAS</span>
+            <span class="text-xs sm:text-sm font-extrabold tracking-wider text-white group-hover:text-[#d8b679] uppercase transition-colors">FUSILES</span>
+            <span class="w-5 h-5 rounded-full border border-[#d8b679] text-[#d8b679] group-hover:bg-[#d8b679] group-hover:text-[#080808] inline-flex items-center justify-center text-xs transition-colors">→</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="filtrarDesdeTarjeta('Escopetas')"
+          class="group rounded-2xl overflow-hidden border border-[#2e261d] hover:border-[#d8b679] bg-[#11100e] shadow-lg hover:shadow-[#d8b679]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col"
+        >
+          <div class="w-full h-32 sm:h-40 overflow-hidden relative">
+            <img loading="lazy" decoding="async" src="assets/img/cat-armas.webp" alt="Escopetas" class="w-full h-[125%] object-cover object-top group-hover:scale-110 transition-transform duration-500" />
+            <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#11100e] to-transparent"></div>
+          </div>
+          <div class="w-full py-3 px-3 flex items-center justify-center gap-2 bg-[#11100e] border-t border-[#2e261d]/60">
+            <span class="text-xs sm:text-sm font-extrabold tracking-wider text-white group-hover:text-[#d8b679] uppercase transition-colors">ESCOPETAS</span>
             <span class="w-5 h-5 rounded-full border border-[#d8b679] text-[#d8b679] group-hover:bg-[#d8b679] group-hover:text-[#080808] inline-flex items-center justify-center text-xs transition-colors">→</span>
           </div>
         </button>
@@ -475,7 +488,7 @@ input, select, textarea {
         <button
           type="button"
           onclick="filtrarDesdeTarjeta('Térmicos')"
-          class="group rounded-2xl overflow-hidden border border-[#2e261d] hover:border-[#d8b679] bg-[#11100e] shadow-lg hover:shadow-[#d8b679]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col"
+          class="group rounded-2xl overflow-hidden border border-[#2e261d] hover:border-[#d8b679] bg-[#11100e] shadow-lg hover:shadow-[#d8b679]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col col-span-2 sm:col-span-1"
         >
           <div class="w-full h-32 sm:h-40 overflow-hidden relative">
             <img loading="lazy" decoding="async" src="assets/img/cat-accesorios.webp" alt="Térmicos" class="w-full h-[125%] object-cover object-top group-hover:scale-110 transition-transform duration-500" />
@@ -1305,6 +1318,7 @@ input, select, textarea {
             <input id="formBrand" list="brandSuggestions" type="text" required="" placeholder="Ej: Tikka, CZ, Hornady, Vector Optics" class="w-full px-3 py-2 rounded-xl bg-[#0d1117] border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
             <datalist id="brandSuggestions"></datalist>
           </div>
+        </div>
 
         <div>
           <label for="formName" class="block text-xs font-semibold text-slate-300 mb-1">Modelo / Nombre del Producto *</label>
@@ -1351,7 +1365,7 @@ input, select, textarea {
               <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"></path>
               </svg>
-              <span>Subir foto desde PC / Celu</span>
+              <span>Sacar / Elegir foto (se comprime sola)</span>
               <input id="formImageFile" type="file" accept="image/*" class="hidden" data-gtm-form-interact-field-id="0">
             </label>
             <input id="formImageUrl" type="text" placeholder="O pegá link de foto (https://...)" class="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
@@ -1452,8 +1466,10 @@ input, select, textarea {
       </div>
 
       <div class="p-4 border-b border-slate-800 bg-[#0d1117]/40 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div class="flex items-center gap-2">
-          <button type="button" data-qp-cat="Armas" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Armas</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-qp-cat="Fusiles" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Fusiles</button>
+          <button type="button" data-qp-cat="Carabinas" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d1117] text-slate-300 border border-slate-700">Carabinas</button>
+          <button type="button" data-qp-cat="Escopetas" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d1117] text-slate-300 border border-slate-700">Escopetas</button>
           <button type="button" data-qp-cat="Óptica" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d1117] text-slate-300 border border-slate-700">Óptica</button>
           <button type="button" data-qp-cat="Térmicos" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d1117] text-slate-300 border border-slate-700">Térmicos</button>
           <button type="button" data-qp-cat="Municiones" class="qp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d1117] text-slate-300 border border-slate-700">Municiones</button>
@@ -1592,7 +1608,7 @@ input, select, textarea {
 [
   {
     "id": "prod-1795737890847",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Savage",
     "name": "Fusil Savage Axis II .30-06 Sprg",
     "caliber": ".30-06",
@@ -1605,7 +1621,7 @@ input, select, textarea {
   },
   {
     "id": "prod-1795737439235",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Kral arms",
     "name": "Fusil Kral Arms KR308 Verde Militar",
     "caliber": ".308 Win",
@@ -1618,7 +1634,7 @@ input, select, textarea {
   },
   {
     "id": "prod-1795737372166",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Kral arms",
     "name": "Fusil Kral Arms KR308 Arena",
     "caliber": ".308 Win",
@@ -1631,7 +1647,7 @@ input, select, textarea {
   },
   {
     "id": "prod-1795737304243",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "BTR",
     "name": "Fusil BTR B .308 Win Verde Militar",
     "caliber": ".308 Win",
@@ -1644,7 +1660,7 @@ input, select, textarea {
   },
   {
     "id": "prod-1795737235937",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "BTR",
     "name": "Fusil BTR B .308 Win Arena",
     "caliber": ".308 Win",
@@ -1657,7 +1673,7 @@ input, select, textarea {
   },
   {
     "id": "car-1",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Rossi",
     "name": "Carabina Rossi Combo (.22 LR / .36 UAB)",
     "caliber": ".22 LR",
@@ -1670,7 +1686,7 @@ input, select, textarea {
   },
   {
     "id": "car-2",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Henry",
     "name": "Carabina Henry Tactical Survival .22 LR",
     "caliber": ".22 LR",
@@ -1683,7 +1699,7 @@ input, select, textarea {
   },
   {
     "id": "car-3",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Savage",
     "name": "Carabina Savage Mark II FV",
     "caliber": ".22 LR",
@@ -1696,7 +1712,7 @@ input, select, textarea {
   },
   {
     "id": "car-4",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "CZ",
     "name": "Carabina CZ 457 Inox",
     "caliber": ".22 LR",
@@ -1709,7 +1725,7 @@ input, select, textarea {
   },
   {
     "id": "car-5",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "CZ",
     "name": "Carabina CZ 457 Sintética",
     "caliber": ".22 LR / .17 HMR",
@@ -1722,7 +1738,7 @@ input, select, textarea {
   },
   {
     "id": "car-6",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Morrison",
     "name": "Carabina Morrison Sintética",
     "caliber": ".22 LR",
@@ -1735,7 +1751,7 @@ input, select, textarea {
   },
   {
     "id": "car-7",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "FM",
     "name": "Carabina FM 80 Aniversario",
     "caliber": ".22 LR",
@@ -1748,7 +1764,7 @@ input, select, textarea {
   },
   {
     "id": "car-8",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Magtech",
     "name": "Carabina Magtech 7022 Thumbhole",
     "caliber": ".22 LR",
@@ -1761,7 +1777,7 @@ input, select, textarea {
   },
   {
     "id": "car-9",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Savage",
     "name": "Carabina Savage 64 Precision",
     "caliber": ".22 LR",
@@ -1774,7 +1790,7 @@ input, select, textarea {
   },
   {
     "id": "car-10",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Ruger",
     "name": "Carabina Ruger 10/22 Madera",
     "caliber": ".22 LR",
@@ -1787,7 +1803,7 @@ input, select, textarea {
   },
   {
     "id": "car-11",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "CZ",
     "name": "Carabina CZ 457 Lux",
     "caliber": ".22 LR",
@@ -1800,7 +1816,7 @@ input, select, textarea {
   },
   {
     "id": "car-12",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Kral Arms",
     "name": "Carabina Kral Arms KR22 Tactical",
     "caliber": ".22 LR",
@@ -1813,7 +1829,7 @@ input, select, textarea {
   },
   {
     "id": "car-13",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Kral Arms",
     "name": "Carabina Kral Arms KR22",
     "caliber": ".22 LR",
@@ -1826,7 +1842,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Beretta",
     "name": "Fusil Beretta BRX1 Rectilíneo",
     "caliber": ".308 Win",
@@ -1839,7 +1855,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Sabatti",
     "name": "Fusil Sabatti Rover Hunter",
     "caliber": ".308 Win",
@@ -1852,7 +1868,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Balikli",
     "name": "Fusil Balikli BSS",
     "caliber": ".308 Win",
@@ -1865,7 +1881,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-4",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Mossberg",
     "name": "Fusil Mossberg Patriot Cerakote",
     "caliber": ".308 Win",
@@ -1878,7 +1894,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-5",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Standard",
     "caliber": ".308 Win",
@@ -1891,7 +1907,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-6",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Patrol",
     "caliber": ".308 Win",
@@ -1904,7 +1920,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-7",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher Classic (30% OFF)",
     "caliber": ".308 Win",
@@ -1917,7 +1933,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-8",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher Classic Mountain (30% OFF)",
     "caliber": ".308 Win",
@@ -1930,7 +1946,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-9",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "CVA",
     "name": "Fusil CVA Cascade",
     "caliber": ".308 Win",
@@ -1943,7 +1959,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-10",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "CVA",
     "name": "Fusil CVA Cascade ODG (Verde)",
     "caliber": ".308 Win",
@@ -1956,7 +1972,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-11",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "CVA",
     "name": "Fusil CVA Scout TD Thumbhole",
     "caliber": ".308 Win",
@@ -1969,7 +1985,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-12",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "CVA",
     "name": "Fusil CVA Scout TD Estándar",
     "caliber": ".308 Win",
@@ -1982,7 +1998,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-13",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "BTR",
     "name": "Fusil BTR B .308 Win",
     "caliber": ".308 Win",
@@ -1995,7 +2011,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-14",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Huglu",
     "name": "Fusil Huglu Ovis G2 Negro",
     "caliber": ".308 Win",
@@ -2008,7 +2024,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-15",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Huglu",
     "name": "Fusil Huglu Ovis G2",
     "caliber": ".308 Win",
@@ -2021,7 +2037,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-16",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Blaser",
     "name": "Fusil Monotiro Blaser K95 Madera Grado 6",
     "caliber": ".308 Win",
@@ -2034,7 +2050,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-17",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Kral Arms",
     "name": "Fusil Kral Arms KR308 Sintético",
     "caliber": ".308 Win",
@@ -2047,7 +2063,7 @@ input, select, textarea {
   },
   {
     "id": "fus-308-18",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Kral Arms",
     "name": "Fusil Kral Arms KR308 Madera",
     "caliber": ".308 Win",
@@ -2060,7 +2076,7 @@ input, select, textarea {
   },
   {
     "id": "fus-270-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Sabatti",
     "name": "Fusil Sabatti Rover Hunter .270 Win",
     "caliber": ".270 Win",
@@ -2073,7 +2089,7 @@ input, select, textarea {
   },
   {
     "id": "fus-270-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher Pro Hunter (30% OFF)",
     "caliber": ".270 Win",
@@ -2086,7 +2102,7 @@ input, select, textarea {
   },
   {
     "id": "fus-270-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher SM12 .270 Win (30% OFF)",
     "caliber": ".270 Win",
@@ -2099,7 +2115,7 @@ input, select, textarea {
   },
   {
     "id": "fus-300-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "BTR",
     "name": "Fusil BTR B .300 Win Mag",
     "caliber": ".300 Win Mag",
@@ -2112,7 +2128,7 @@ input, select, textarea {
   },
   {
     "id": "fus-300-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Standard .300 WM",
     "caliber": ".300 Win Mag",
@@ -2125,7 +2141,7 @@ input, select, textarea {
   },
   {
     "id": "fus-300-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Balikli",
     "name": "Fusil Balikli BSS .300 Win Mag",
     "caliber": ".300 Win Mag",
@@ -2138,7 +2154,7 @@ input, select, textarea {
   },
   {
     "id": "fus-300-4",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger M77 .300 Win Mag (USADO)",
     "caliber": ".300 Win Mag",
@@ -2151,7 +2167,7 @@ input, select, textarea {
   },
   {
     "id": "fus-7mm-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Blaser",
     "name": "Fusil Blaser R8 Professional Success 7mm Rem Mag",
     "caliber": "7mm Rem Mag",
@@ -2164,7 +2180,7 @@ input, select, textarea {
   },
   {
     "id": "fus-8x68-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher Luxus 8x68S (30% OFF)",
     "caliber": "8x68S",
@@ -2177,7 +2193,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Savage",
     "name": "Fusil Savage Axis II .30-06 Sprg",
     "caliber": ".30-06 Sprg",
@@ -2190,7 +2206,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Sabatti",
     "name": "Fusil Sabatti Rover Hunter .30-06 Sprg",
     "caliber": ".30-06 Sprg",
@@ -2203,7 +2219,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-4",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Blaser",
     "name": "Fusil Blaser R8 Professional Success .30-06",
     "caliber": ".30-06 Sprg",
@@ -2216,7 +2232,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-5",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Steyr Mannlicher",
     "name": "Fusil Steyr Mannlicher Classic .30-06 (30% OFF)",
     "caliber": ".30-06 Sprg",
@@ -2229,7 +2245,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-6",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Balikli",
     "name": "Fusil Balikli BSS .30-06 Sprg",
     "caliber": ".30-06 Sprg",
@@ -2242,7 +2258,7 @@ input, select, textarea {
   },
   {
     "id": "fus-3006-7",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "BTR",
     "name": "Fusil BTR B .30-06 Sprg",
     "caliber": ".30-06 Sprg",
@@ -2255,7 +2271,7 @@ input, select, textarea {
   },
   {
     "id": "fus-65-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Standard 6,5 Creedmoor",
     "caliber": "6,5 Creedmoor",
@@ -2268,7 +2284,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Remington",
     "name": "Fusil Remington 700 ADL Compacto .243 Win",
     "caliber": ".243 Win",
@@ -2281,7 +2297,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Standard .243 Win",
     "caliber": ".243 Win",
@@ -2294,7 +2310,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Sabatti",
     "name": "Fusil Sabatti Rover Hunter .243 Win",
     "caliber": ".243 Win",
@@ -2307,7 +2323,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-4",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Remington",
     "name": "Fusil Remington 700 SPS .243 Win",
     "caliber": ".243 Win",
@@ -2320,7 +2336,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-5",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Mauser",
     "name": "Fusil Mauser M18 .243 Win",
     "caliber": ".243 Win",
@@ -2333,7 +2349,7 @@ input, select, textarea {
   },
   {
     "id": "fus-243-6",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Remington",
     "name": "Fusil Remington 700 BDL .243 Win (USADO)",
     "caliber": ".243 Win",
@@ -2346,7 +2362,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-1",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Predator .223 Rem",
     "caliber": ".223 Rem",
@@ -2359,7 +2375,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-2",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Rossi",
     "name": "Fusil Rossi RB .223 Rem",
     "caliber": ".223 Rem",
@@ -2372,7 +2388,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-3",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Patrol .223 Rem",
     "caliber": ".223 Rem",
@@ -2385,7 +2401,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-4",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Ruger",
     "name": "Fusil Ruger American Gen II Standard .223 Rem",
     "caliber": ".223 Rem",
@@ -2398,7 +2414,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-5",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Savage",
     "name": "Fusil Savage Axis II .223 Rem",
     "caliber": ".223 Rem",
@@ -2411,7 +2427,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-6",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Huglu",
     "name": "Fusil Huglu Ovis G2 Negro .223 Rem",
     "caliber": ".223 Rem",
@@ -2424,7 +2440,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-7",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Huglu",
     "name": "Fusil Huglu Ovis G2 Camuflado .223 Rem",
     "caliber": ".223 Rem",
@@ -2437,7 +2453,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-8",
-    "category": "Armas",
+    "category": "Fusiles",
     "brand": "Remington",
     "name": "Fusil Remington 700 SPS .223 Rem (USADO)",
     "caliber": ".223 Rem",
@@ -2450,7 +2466,7 @@ input, select, textarea {
   },
   {
     "id": "fus-223-9",
-    "category": "Armas",
+    "category": "Carabinas",
     "brand": "Ruger",
     "name": "Carabina Semiautomática Ruger Ranch Mini 14 .223 Rem",
     "caliber": ".223 Rem",
@@ -4055,8 +4071,9 @@ function autoClassifyWeapon(item) {
 
     function syncItemToCloud(item) {
       if (window.cloudSync && window.cloudSync.ready && typeof window.cloudSync.saveItem === "function") {
-        window.cloudSync.saveItem(item).catch(() => {});
+        return window.cloudSync.saveItem(item);
       }
+      return Promise.resolve();
     }
 
     function deleteItemFromCloud(itemId) {
@@ -4858,7 +4875,7 @@ function autoClassifyWeapon(item) {
       modal.classList.add("flex");
     }
 
-    function openQuickPriceModal(filterCat = "Armas") {
+    function openQuickPriceModal(filterCat = "Fusiles") {
       const modal = document.getElementById("quickPriceModal");
       renderQuickPriceRows(filterCat);
       modal.classList.remove("hidden");
@@ -4871,7 +4888,7 @@ function autoClassifyWeapon(item) {
       modal.classList.remove("flex");
     }
 
-    function renderQuickPriceRows(filterCat = "Armas") {
+    function renderQuickPriceRows(filterCat = "Fusiles") {
       document.querySelectorAll(".qp-filter-btn").forEach(btn => {
         const isAct = btn.dataset.qpCat === filterCat;
         btn.className = isAct
@@ -5108,133 +5125,145 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         if (target) openProductFormModal(target);
       });
 
-      document.getElementById("productForm").addEventListener("submit", e => {
+      document.getElementById("productForm").addEventListener("submit", async e => {
         e.preventDefault();
-        const editId = document.getElementById("editItemId").value.trim();
-        const category = document.getElementById("formCategory").value;
-        const brand = document.getElementById("formBrand").value.trim();
-        const name = document.getElementById("formName").value.trim();
-        const caliber = document.getElementById("formCaliber").value.trim();
-        const spec = document.getElementById("formSpec").value.trim();
-        const currency = document.getElementById("formCurrency").value;
-        const rawPrice = document.getElementById("formPrice").value.trim();
-        const price = rawPrice !== "" && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
-        const rawOldPrice = document.getElementById("formOldPrice").value.trim();
-        const oldPrice = rawOldPrice !== "" && !isNaN(Number(rawOldPrice)) ? Number(rawOldPrice) : null;
-        let imageUrl = document.getElementById("formImageUrl").value.trim() || null;
-        if (imageUrl && imageUrl.startsWith("data:image/")) {
-          showToast("No se guardan imágenes en base64. Usá una ruta img/... o URL.");
-          return;
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const prevBtnText = submitBtn ? submitBtn.textContent : "Guardar en Catálogo";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Guardando en Firestore...";
         }
-        const description = document.getElementById("formDescription").value.trim() || `${brand} ${name} (${caliber}). Disponible en Armería Malaquia.`;
 
-        if (editId) {
-          const idx = catalog.findIndex(i => i.id === editId);
-          if (idx >= 0) {
-            catalog[idx] = { ...catalog[idx], category, brand, name, caliber, spec, currency, price, oldPrice, imageUrl, description };
-            syncItemToCloud(catalog[idx]);
-            showToast(oldPrice && price && oldPrice > price ? "¡Oferta activada y publicada en vivo!" : "Producto actualizado en vivo");
+        try {
+          const editId = document.getElementById("editItemId").value.trim();
+          const category = document.getElementById("formCategory").value;
+          const brand = document.getElementById("formBrand").value.trim();
+          const name = document.getElementById("formName").value.trim();
+          const caliber = document.getElementById("formCaliber").value.trim();
+          const spec = document.getElementById("formSpec").value.trim();
+          const currency = document.getElementById("formCurrency").value;
+          const rawPrice = document.getElementById("formPrice").value.trim();
+          const price = rawPrice !== "" && !isNaN(Number(rawPrice)) ? Number(rawPrice) : null;
+          const rawOldPrice = document.getElementById("formOldPrice").value.trim();
+          const oldPrice = rawOldPrice !== "" && !isNaN(Number(rawOldPrice)) ? Number(rawOldPrice) : null;
+          const imageUrl = document.getElementById("formImageUrl").value.trim() || null;
+
+          if (imageUrl && imageUrl.length > 900000) {
+            showToast("La imagen sigue siendo muy pesada para Firestore. Elegí otra más liviana.");
+            return;
           }
-        } else {
-          const newItem = {
-            id: `prod-${Date.now()}`,
-            category,
-            brand,
-            name,
-            caliber,
-            spec,
-            currency,
-            price,
-            oldPrice,
-            imageUrl,
-            description
-          };
-          catalog.unshift(newItem);
-          ensureProductStat(newItem.id);
-          syncItemToCloud(newItem);
-          showToast("Nuevo producto publicado en vivo");
-        }
 
-        saveCatalog();
-        saveStats();
-        updateDynamicSelects();
-        renderAll();
-        closeProductFormModal();
+          const description = document.getElementById("formDescription").value.trim() || `${brand} ${name} (${caliber}). Disponible en Armería Malaquia.`;
+
+          if (editId) {
+            const idx = catalog.findIndex(i => i.id === editId);
+            if (idx >= 0) {
+              catalog[idx] = { ...catalog[idx], category, brand, name, caliber, spec, currency, price, oldPrice, imageUrl, description };
+              await syncItemToCloud(catalog[idx]);
+              showToast(oldPrice && price && oldPrice > price ? "¡Oferta activada y guardada en Firestore!" : "¡Producto y foto guardados en Firestore!");
+            }
+          } else {
+            const newItem = {
+              id: `prod-${Date.now()}`,
+              category,
+              brand,
+              name,
+              caliber,
+              spec,
+              currency,
+              price,
+              oldPrice,
+              imageUrl,
+              description
+            };
+            catalog.unshift(newItem);
+            ensureProductStat(newItem.id);
+            await syncItemToCloud(newItem);
+            showToast("¡Nuevo producto publicado y guardado en Firestore!");
+          }
+
+          saveCatalog();
+          saveStats();
+          updateDynamicSelects();
+          renderAll();
+          closeProductFormModal();
+        } catch (err) {
+          console.error("Error guardando en Firestore:", err);
+          showToast("Error al guardar en Firestore. Verificá tu conexión o sesión Admin.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = prevBtnText;
+          }
+        }
       });
+
+      function compressImageToDataUrl(img, maxDim, quality) {
+        const canvas = document.createElement("canvas");
+        const maxSide = Math.max(img.width, img.height);
+        const scale = Math.min(1, maxDim / maxSide);
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+
+        const ctx = canvas.getContext("2d", { alpha: false });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let dataUrl = canvas.toDataURL("image/webp", quality);
+        if (!dataUrl.startsWith("data:image/webp")) {
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        return dataUrl;
+      }
 
       document.getElementById("formImageFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const maxW = 800;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
+        showToast("Optimizando foto del celular...");
 
-      const ctx = canvas.getContext("2d", { alpha: false });
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            // 1er paso: máximo 680px y calidad 0.72 (peso típico: 25 KB - 75 KB)
+            let dataUrl = compressImageToDataUrl(img, 680, 0.72);
 
-      const rawRef =
-        document.getElementById("editItemId").value.trim() ||
-        document.getElementById("formName").value.trim() ||
-        "producto";
-      const safeName = rawRef
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]+/g, "_")
-        .replace(/^_+|_+$/g, "") || "producto";
+            // Si supera ~450 KB en Base64, recomprimir automáticamente más liviana para Firestore
+            if (dataUrl.length > 460000) {
+              dataUrl = compressImageToDataUrl(img, 520, 0.60);
+            }
+            if (dataUrl.length > 650000) {
+              dataUrl = compressImageToDataUrl(img, 420, 0.50);
+            }
 
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return;
+            if (dataUrl.length > 850000) {
+              showToast("La foto es demasiado grande incluso comprimida. Probá con otra.");
+              return;
+            }
 
-          const isWebp = blob.type === "image/webp";
-          const ext = isWebp ? "webp" : "jpg";
-          const fileName = `${safeName}.${ext}`;
-          const suggestedPath = `img/${fileName}`;
+            const urlInput = document.getElementById("formImageUrl");
+            urlInput.value = dataUrl;
 
-          // Descarga la imagen comprimida en el dispositivo para subirla a GitHub (carpeta img/)
-          const downloadUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = downloadUrl;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
+            const previewImg = document.getElementById("formImagePreview");
+            previewImg.src = dataUrl;
 
-          // Guarda solo la ruta corta en formImageUrl (nunca el base64)
-          const urlInput = document.getElementById("formImageUrl");
-          urlInput.value = suggestedPath;
+            document.getElementById("formImagePreviewBox").classList.remove("hidden");
+            document.getElementById("clearImageBtn").classList.remove("hidden");
 
-          // Vista previa local temporal sin contaminar el campo que va a Firestore
-          const previewImg = document.getElementById("formImagePreview");
-          const prevSrc = previewImg.dataset.objectUrl;
-          if (prevSrc) URL.revokeObjectURL(prevSrc);
-          const localPreviewUrl = URL.createObjectURL(blob);
-          previewImg.dataset.objectUrl = localPreviewUrl;
-          previewImg.src = localPreviewUrl;
-
-          document.getElementById("formImagePreviewBox").classList.remove("hidden");
-          document.getElementById("clearImageBtn").classList.remove("hidden");
-
-          const kb = (blob.size / 1024).toFixed(1);
-          showToast(`Comprimida (${kb} KB) y descargada como ${fileName}. Subila a img/ en GitHub.`);
-        },
-        "image/webp",
-        0.78
-      );
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
+            const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+            showToast(`Foto optimizada (${approxKb} KB). Tocá "Guardar en Catálogo" para subirla.`);
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          showToast("No se pudo procesar esa imagen. Probá con otra foto.");
+        };
+        img.src = objectUrl;
+      });
 
       document.getElementById("formImageUrl").addEventListener("input", e => {
         const val = e.target.value.trim();
@@ -5291,7 +5320,7 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
       document.getElementById("applyPhotoToBrandAllBtn").addEventListener("click", () => applyCurrentPhotoToBrand(true));
 
       document.getElementById("downloadUpdatedHtmlBtn").addEventListener("click", downloadStandaloneHtml);
-      document.getElementById("openQuickPriceBtn").addEventListener("click", () => openQuickPriceModal("Armas"));
+      document.getElementById("openQuickPriceBtn").addEventListener("click", () => openQuickPriceModal("Fusiles"));
       document.getElementById("closeQuickPriceModalBtn").addEventListener("click", closeQuickPriceModal);
       document.getElementById("cancelQuickPriceBtn").addEventListener("click", closeQuickPriceModal);
       document.getElementById("quickPriceModal").addEventListener("click", e => {
@@ -5683,4 +5712,4 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
   });
 })();
 </script>
-<iframe ng-non-bindable="" frameborder="0" hspace="0" marginheight="0" marginwidth="0" scrolling="no" tabindex="-1" vspace="0" width="100%" aria-hidden="true" id="I0_1795788078022" name="I0_1795788078022" src="https://armeria-malaquia.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyAI2aBkdpUci8mIIZwQqNN054gLfLZozTs&amp;appName=%5BDEFAULT%5D&amp;v=11.6.1&amp;eid=p&amp;usegapi=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.es.RgGbPqkP4qc.O%2Fd%3D1%2Frs%3DAHpOoo-MKCVvOjBPfekWEswN0cuMQf1MmQ%2Fm%3D__features__#id=I0_1795788078022&amp;_gfid=I0_1795788078022&amp;parent=https%3A%2F%2Farmeriamalaquia.com.ar&amp;pfname=&amp;rpctoken=28158522" style="position: absolute; top: -100px; width: 1px; height: 1px;"></iframe></body></html>
+</body></html>

@@ -34,6 +34,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { window.dataLayer.push(arguments); }
     gtag('js', new Date());
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JJQPPB6RYR"></script>
     gtag('config', 'G-JJQPPB6RYR');
   </script>
   <!-- End Google Analytics 4 -->
@@ -1180,6 +1181,19 @@ input, select, textarea {
       <p class="text-xs text-[#d6cbb8]">
         Ingresá el PIN de la armería para habilitar la edición de precios, ofertas, fotos, importación CSV y panel de estadísticas.
       </p>
+      <div class="rounded-xl bg-[#080808] border border-[#2e261d] p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="ghTokenInput" class="text-[11px] font-bold uppercase tracking-wider text-[#d8b679]">Token GitHub (subida a img/)</label>
+          <span class="text-[10px] text-[#8c7f6a]">Solo en este celu</span>
+        </div>
+        <input
+          id="ghTokenInput"
+          type="password"
+          placeholder="github_pat_... (para subir fotos a img/)"
+          class="w-full px-3 py-2 rounded-lg bg-[#141414] border border-[#2e261d] text-xs text-white focus:outline-none focus:border-[#d8b679]"
+        >
+        <p class="text-[10px] text-[#a89b84]">Repo: <span class="font-mono text-[#ead2a1]">yacoleiva08/armeria-web</span> · Carpeta: <span class="font-mono text-[#ead2a1]">img/</span></p>
+      </div>
       <form id="adminPinForm" class="space-y-3">
   <input
     id="adminEmailInput"
@@ -1533,6 +1547,80 @@ input, select, textarea {
   const db = getFirestore(app);
   const appId = typeof __app_id !== "undefined" ? __app_id : "armeria-malaquia-default";
   const itemsCol = collection(db, "artifacts", appId, "public", "data", "catalog_items");
+  const statsCol = collection(db, "artifacts", appId, "public", "data", "analytics_events");
+  const statsSummaryDocRef = doc(db, "artifacts", appId, "public", "data", "analytics_summary", "global");
+
+  async function recordFirestoreStatEvent(payload) {
+    try {
+      const { addDoc, setDoc, increment, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+      await addDoc(statsCol, {
+        ...payload,
+        ts: serverTimestamp()
+      });
+      const summaryUpdates = {
+        totalVisits: increment(payload.visitDelta || 0),
+        sessions: increment(payload.sessionDelta || 0),
+        waClicksTotal: increment(payload.waDelta || 0),
+        updatedAt: serverTimestamp()
+      };
+      if (payload.source) {
+        summaryUpdates[`sources.${payload.source}`] = increment(1);
+      }
+      if (payload.productId) {
+        if (payload.viewDelta) {
+          summaryUpdates[`products.${payload.productId}.views`] = increment(payload.viewDelta);
+        }
+        if (payload.waDelta) {
+          summaryUpdates[`products.${payload.productId}.waClicks`] = increment(payload.waDelta);
+        }
+        summaryUpdates[`products.${payload.productId}.lastVisit`] = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      }
+      await setDoc(statsSummaryDocRef, summaryUpdates, { merge: true });
+    } catch (err) {
+      console.warn("Firestore stat write warning:", err);
+    }
+  }
+
+  window.cloudStats = {
+    ready: true,
+    trackSessionStart: (source) => recordFirestoreStatEvent({ type: "session_start", source, visitDelta: 1, sessionDelta: 1 }),
+    trackProductView: (item, source) => recordFirestoreStatEvent({
+      type: "product_view",
+      productId: item.id,
+      brand: item.brand,
+      name: item.name,
+      category: item.category,
+      caliber: item.caliber,
+      source,
+      visitDelta: 1,
+      viewDelta: 1
+    }),
+    trackWhatsAppClick: (item, source) => recordFirestoreStatEvent({
+      type: "wa_click",
+      productId: item.id,
+      brand: item.brand,
+      name: item.name,
+      category: item.category,
+      caliber: item.caliber,
+      source,
+      waDelta: 1
+    })
+  };
+
+  onSnapshot(
+    statsSummaryDocRef,
+    (snap) => {
+      if (!snap.exists()) return;
+      const cloudData = snap.data() || {};
+      if (typeof window.onCloudStatsUpdate === "function") {
+        window.onCloudStatsUpdate(cloudData);
+      }
+    },
+    (err) => {
+      console.warn("Stats snapshot warning:", err);
+    }
+  );
+
 
   window.adminAuth = {
     // La sesión administrativa se limita a la sesión del navegador, no a persistencia indefinida.
@@ -4110,6 +4198,45 @@ function autoClassifyWeapon(item) {
       renderAll();
     };
 
+    
+    function mergeCloudStatsIntoLocal(cloudData) {
+      if (!stats || !cloudData) return;
+      if (typeof cloudData.totalVisits === "number") {
+        stats.totalVisits = Math.max(stats.totalVisits || 0, cloudData.totalVisits);
+      }
+      if (typeof cloudData.sessions === "number") {
+        stats.sessions = Math.max(stats.sessions || 0, cloudData.sessions);
+      }
+      if (typeof cloudData.waClicksTotal === "number") {
+        stats.waClicksTotal = Math.max(stats.waClicksTotal || 0, cloudData.waClicksTotal);
+      }
+      if (cloudData.sources && typeof cloudData.sources === "object") {
+        stats.sources = stats.sources || {};
+        Object.entries(cloudData.sources).forEach(([src, cnt]) => {
+          if (typeof cnt === "number") {
+            stats.sources[src] = Math.max(stats.sources[src] || 0, cnt);
+          }
+        });
+      }
+      if (cloudData.products && typeof cloudData.products === "object") {
+        stats.products = stats.products || {};
+        Object.entries(cloudData.products).forEach(([pid, pdata]) => {
+          if (!pdata || typeof pdata !== "object") return;
+          const prev = stats.products[pid] || { views: 0, waClicks: 0, lastVisit: "-" };
+          stats.products[pid] = {
+            views: Math.max(prev.views || 0, Number(pdata.views || 0)),
+            waClicks: Math.max(prev.waClicks || 0, Number(pdata.waClicks || 0)),
+            lastVisit: pdata.lastVisit || prev.lastVisit || "-"
+          };
+        });
+      }
+      saveStats();
+      if (activeTopView === "stats") renderStatsView();
+      renderGrid();
+    }
+
+    window.onCloudStatsUpdate = mergeCloudStatsIntoLocal;
+
     function loadStats() {
       sessionSource = detectTrafficSource();
       try {
@@ -4121,6 +4248,7 @@ function autoClassifyWeapon(item) {
           stats.sources = stats.sources || {};
           stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
           saveStats();
+          if (window.cloudStats && window.cloudStats.trackSessionStart) window.cloudStats.trackSessionStart(sessionSource);
           return;
         }
       } catch (e) {}
@@ -4153,6 +4281,7 @@ function autoClassifyWeapon(item) {
       pStat.lastVisit = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       stats.totalVisits += 1;
       saveStats();
+      if (window.cloudStats && window.cloudStats.trackProductView) window.cloudStats.trackProductView(item, sessionSource);
       if (typeof gtag === "function" && window.GA_MEASUREMENT_ID !== "G-XXXXXXXXXX") {
         gtag("event", "view_item", {
           item_id: item.id,
@@ -4171,6 +4300,7 @@ function autoClassifyWeapon(item) {
       pStat.lastVisit = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       stats.waClicksTotal = (stats.waClicksTotal || 0) + 1;
       saveStats();
+      if (window.cloudStats && window.cloudStats.trackWhatsAppClick) window.cloudStats.trackWhatsAppClick(item, sessionSource);
       if (typeof gtag === "function" && window.GA_MEASUREMENT_ID !== "G-XXXXXXXXXX") {
         gtag("event", "generate_lead", {
           event_category: "WhatsApp",
@@ -5217,53 +5347,212 @@ document.getElementById("adminPinForm").addEventListener("submit", async (e) => 
         return dataUrl;
       }
 
+      
+      const GH_OWNER = "yacoleiva08";
+      const GH_REPO = "armeria-web";
+      const GH_BRANCH = "main";
+      const GH_TOKEN_STORAGE_KEY = "armeria_malaquia_gh_pat_v1";
+
+      function getGhToken() {
+        try {
+          return localStorage.getItem(GH_TOKEN_STORAGE_KEY) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function setGhToken(tok) {
+        try {
+          if (tok && tok.trim()) {
+            localStorage.setItem(GH_TOKEN_STORAGE_KEY, tok.trim());
+          } else {
+            localStorage.removeItem(GH_TOKEN_STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function buildSafeImgFileName(ext) {
+        const rawRef =
+          document.getElementById("formName").value.trim() ||
+          document.getElementById("editItemId").value.trim() ||
+          "producto";
+        const slug = rawRef
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 40) || "producto";
+        const stamp = Date.now().toString(36);
+        return `${slug}_${stamp}.${ext}`;
+      }
+
+      async function uploadCompressedBlobToGitHub(blob, ext) {
+        const token = getGhToken();
+        if (!token) {
+          throw new Error("NO_GH_TOKEN");
+        }
+        const fileName = buildSafeImgFileName(ext);
+        const repoPath = `img/${fileName}`;
+        const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${repoPath}`;
+
+        const arrayBuffer = await blob.arrayBuffer();
+        const bytes = new Uint8Array(arrayBuffer);
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        const base64Content = btoa(binary);
+
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (getRes.ok) {
+          const existingJson = await getRes.json();
+          if (existingJson && existingJson.sha) {
+            sha = existingJson.sha;
+          }
+        }
+
+        const putBody = {
+          message: `img: subir ${repoPath} desde catálogo web`,
+          content: base64Content,
+          branch: GH_BRANCH
+        };
+        if (sha) putBody.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putRes.ok) {
+          const errText = await putRes.text().catch(() => "");
+          throw new Error(`GitHub API ${putRes.status}: ${errText}`);
+        }
+
+        return repoPath;
+      }
+
+      function compressImageToBlob(img, maxDim, quality) {
+        return new Promise((resolve) => {
+          const canvas = document.createElement("canvas");
+          const maxSide = Math.max(img.width, img.height);
+          const scale = Math.min(1, maxDim / maxSide);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+
+          const ctx = canvas.getContext("2d", { alpha: false });
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          canvas.toBlob((blob) => {
+            if (blob) {
+              const ext = blob.type === "image/webp" ? "webp" : "jpg";
+              resolve({ blob, ext });
+              return;
+            }
+            canvas.toBlob((jpgBlob) => {
+              resolve({ blob: jpgBlob, ext: "jpg" });
+            }, "image/jpeg", quality);
+          }, "image/webp", quality);
+        });
+      }
+
       document.getElementById("formImageFile").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
-        showToast("Optimizando foto del celular...");
-
+        showToast("Comprimiendo foto...");
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => {
+
+        img.onload = async () => {
           try {
-            // 1er paso: máximo 680px y calidad 0.72 (peso típico: 25 KB - 75 KB)
-            let dataUrl = compressImageToDataUrl(img, 680, 0.72);
-
-            // Si supera ~450 KB en Base64, recomprimir automáticamente más liviana para Firestore
-            if (dataUrl.length > 460000) {
-              dataUrl = compressImageToDataUrl(img, 520, 0.60);
+            let { blob, ext } = await compressImageToBlob(img, 760, 0.75);
+            if (blob && blob.size > 220000) {
+              ({ blob, ext } = await compressImageToBlob(img, 600, 0.65));
             }
-            if (dataUrl.length > 650000) {
-              dataUrl = compressImageToDataUrl(img, 420, 0.50);
-            }
-
-            if (dataUrl.length > 850000) {
-              showToast("La foto es demasiado grande incluso comprimida. Probá con otra.");
+            if (!blob) {
+              showToast("No se pudo comprimir la imagen.");
               return;
             }
 
-            const urlInput = document.getElementById("formImageUrl");
-            urlInput.value = dataUrl;
-
+            const kb = (blob.size / 1024).toFixed(1);
             const previewImg = document.getElementById("formImagePreview");
-            previewImg.src = dataUrl;
-
+            const prevObj = previewImg.dataset.ghPreviewUrl;
+            if (prevObj) URL.revokeObjectURL(prevObj);
+            const localPreview = URL.createObjectURL(blob);
+            previewImg.dataset.ghPreviewUrl = localPreview;
+            previewImg.src = localPreview;
             document.getElementById("formImagePreviewBox").classList.remove("hidden");
             document.getElementById("clearImageBtn").classList.remove("hidden");
 
-            const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
-            showToast(`Foto optimizada (${approxKb} KB). Tocá "Guardar en Catálogo" para subirla.`);
+            const urlInput = document.getElementById("formImageUrl");
+
+            try {
+              showToast(`Subiendo a img/ en GitHub (${kb} KB)...`);
+              const repoPath = await uploadCompressedBlobToGitHub(blob, ext);
+              urlInput.value = repoPath;
+              showToast(`Subida a ${repoPath} (${kb} KB). Tocá "Guardar en Catálogo".`);
+            } catch (ghErr) {
+              if (ghErr && ghErr.message === "NO_GH_TOKEN") {
+                const entered = prompt("Pegá tu Token de GitHub (Contents Read/Write en yacoleiva08/armeria-web) para subir directo a img/:");
+                if (entered && entered.trim()) {
+                  setGhToken(entered.trim());
+                  try {
+                    const repoPath = await uploadCompressedBlobToGitHub(blob, ext);
+                    urlInput.value = repoPath;
+                    showToast(`Subida a ${repoPath} (${kb} KB). Tocá "Guardar en Catálogo".`);
+                    return;
+                  } catch (retryErr) {
+                    console.error(retryErr);
+                    showToast("Error al subir a GitHub. Revisá el token.");
+                  }
+                }
+              } else {
+                console.error(ghErr);
+                showToast("No se pudo subir a GitHub. Revisá token o conexión.");
+              }
+
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                if (typeof ev.target.result === "string" && ev.target.result.length < 700000) {
+                  urlInput.value = ev.target.result;
+                  showToast(`Guardada comprimida (${kb} KB) sin subir a GitHub.`);
+                }
+              };
+              reader.readAsDataURL(blob);
+            }
           } finally {
             URL.revokeObjectURL(objectUrl);
           }
         };
+
         img.onerror = () => {
           URL.revokeObjectURL(objectUrl);
-          showToast("No se pudo procesar esa imagen. Probá con otra foto.");
+          showToast("No se pudo leer la imagen del celular.");
         };
         img.src = objectUrl;
       });
+
+      const ghTokenInputEl = document.getElementById("ghTokenInput");
+      if (ghTokenInputEl) {
+        ghTokenInputEl.value = getGhToken();
+        ghTokenInputEl.addEventListener("change", () => setGhToken(ghTokenInputEl.value));
+        ghTokenInputEl.addEventListener("blur", () => setGhToken(ghTokenInputEl.value));
+      }
 
       document.getElementById("formImageUrl").addEventListener("input", e => {
         const val = e.target.value.trim();

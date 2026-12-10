@@ -1552,30 +1552,49 @@ input, select, textarea {
 
   async function recordFirestoreStatEvent(payload) {
     try {
-      const { addDoc, setDoc, increment, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+      const { addDoc, setDoc, updateDoc, increment, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
       await addDoc(statsCol, {
         ...payload,
         ts: serverTimestamp()
       });
-      const summaryUpdates = {
+      const nowTime = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      const dotUpdates = {
         totalVisits: increment(payload.visitDelta || 0),
         sessions: increment(payload.sessionDelta || 0),
         waClicksTotal: increment(payload.waDelta || 0),
         updatedAt: serverTimestamp()
       };
       if (payload.source) {
-        summaryUpdates[`sources.${payload.source}`] = increment(1);
+        dotUpdates[`sources.${payload.source}`] = increment(1);
       }
       if (payload.productId) {
         if (payload.viewDelta) {
-          summaryUpdates[`products.${payload.productId}.views`] = increment(payload.viewDelta);
+          dotUpdates[`products.${payload.productId}.views`] = increment(payload.viewDelta);
         }
         if (payload.waDelta) {
-          summaryUpdates[`products.${payload.productId}.waClicks`] = increment(payload.waDelta);
+          dotUpdates[`products.${payload.productId}.waClicks`] = increment(payload.waDelta);
         }
-        summaryUpdates[`products.${payload.productId}.lastVisit`] = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+        dotUpdates[`products.${payload.productId}.lastVisit`] = nowTime;
       }
-      await setDoc(statsSummaryDocRef, summaryUpdates, { merge: true });
+      try {
+        await updateDoc(statsSummaryDocRef, dotUpdates);
+      } catch (e) {
+        const nestedInit = {
+          totalVisits: payload.visitDelta || 0,
+          sessions: payload.sessionDelta || 0,
+          waClicksTotal: payload.waDelta || 0,
+          updatedAt: serverTimestamp(),
+          sources: payload.source ? { [payload.source]: 1 } : {},
+          products: payload.productId ? {
+            [payload.productId]: {
+              views: payload.viewDelta || 0,
+              waClicks: payload.waDelta || 0,
+              lastVisit: nowTime
+            }
+          } : {}
+        };
+        await setDoc(statsSummaryDocRef, nestedInit, { merge: true });
+      }
     } catch (err) {
       console.warn("Firestore stat write warning:", err);
     }
@@ -4213,16 +4232,22 @@ function autoClassifyWeapon(item) {
       if (typeof cloudData.waClicksTotal === "number") {
         stats.waClicksTotal = Math.max(stats.waClicksTotal || 0, cloudData.waClicksTotal);
       }
+      stats.sources = stats.sources || {};
       if (cloudData.sources && typeof cloudData.sources === "object") {
-        stats.sources = stats.sources || {};
         Object.entries(cloudData.sources).forEach(([src, cnt]) => {
           if (typeof cnt === "number") {
             stats.sources[src] = Math.max(stats.sources[src] || 0, cnt);
           }
         });
       }
+      Object.entries(cloudData).forEach(([k, v]) => {
+        if (k.startsWith("sources.") && typeof v === "number") {
+          const src = k.slice("sources.".length);
+          stats.sources[src] = Math.max(stats.sources[src] || 0, v);
+        }
+      });
+      stats.products = stats.products || {};
       if (cloudData.products && typeof cloudData.products === "object") {
-        stats.products = stats.products || {};
         Object.entries(cloudData.products).forEach(([pid, pdata]) => {
           if (!pdata || typeof pdata !== "object") return;
           const prev = stats.products[pid] || { views: 0, waClicks: 0, lastVisit: "-" };
@@ -4233,6 +4258,19 @@ function autoClassifyWeapon(item) {
           };
         });
       }
+      Object.entries(cloudData).forEach(([k, v]) => {
+        const m = k.match(/^products\.([^.]+)\.(views|waClicks|lastVisit)$/);
+        if (m) {
+          const [, pid, field] = m;
+          const prev = stats.products[pid] || { views: 0, waClicks: 0, lastVisit: "-" };
+          if (field === "lastVisit") {
+            prev.lastVisit = v || prev.lastVisit;
+          } else {
+            prev[field] = Math.max(prev[field] || 0, Number(v || 0));
+          }
+          stats.products[pid] = prev;
+        }
+      });
       saveStats();
       if (activeTopView === "stats") renderStatsView();
       renderGrid();

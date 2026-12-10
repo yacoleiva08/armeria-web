@@ -1581,6 +1581,7 @@ input, select, textarea {
     }
   }
 
+  if (typeof flushPendingCloudStats === "function") setTimeout(flushPendingCloudStats, 0);
   window.cloudStats = {
     ready: true,
     trackSessionStart: (source) => recordFirestoreStatEvent({ type: "session_start", source, visitDelta: 1, sessionDelta: 1 }),
@@ -1606,6 +1607,7 @@ input, select, textarea {
       waDelta: 1
     })
   };
+  if (typeof flushPendingCloudStats === "function") flushPendingCloudStats();
 
   onSnapshot(
     statsSummaryDocRef,
@@ -4238,6 +4240,26 @@ function autoClassifyWeapon(item) {
 
     window.onCloudStatsUpdate = mergeCloudStatsIntoLocal;
 
+    window.__pendingCloudStats = window.__pendingCloudStats || [];
+
+    function sendCloudStat(methodName, ...args) {
+      if (window.cloudStats && typeof window.cloudStats[methodName] === "function") {
+        window.cloudStats[methodName](...args);
+      } else {
+        window.__pendingCloudStats.push({ methodName, args });
+      }
+    }
+
+    function flushPendingCloudStats() {
+      if (!window.cloudStats || !Array.isArray(window.__pendingCloudStats)) return;
+      while (window.__pendingCloudStats.length > 0) {
+        const job = window.__pendingCloudStats.shift();
+        if (job && typeof window.cloudStats[job.methodName] === "function") {
+          window.cloudStats[job.methodName](...job.args);
+        }
+      }
+    }
+
     function loadStats() {
       sessionSource = detectTrafficSource();
       try {
@@ -4249,14 +4271,14 @@ function autoClassifyWeapon(item) {
           stats.sources = stats.sources || {};
           stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
           saveStats();
-          if (window.cloudStats && window.cloudStats.trackSessionStart) window.cloudStats.trackSessionStart(sessionSource);
+          sendCloudStat("trackSessionStart", sessionSource);
           return;
         }
       } catch (e) {}
       stats = createZeroStats();
       stats.sources[sessionSource] = (stats.sources[sessionSource] || 0) + 1;
       saveStats();
-      if (window.cloudStats && window.cloudStats.trackSessionStart) window.cloudStats.trackSessionStart(sessionSource);
+      sendCloudStat("trackSessionStart", sessionSource);
     }
 
     function saveStats() {
@@ -4280,7 +4302,7 @@ function autoClassifyWeapon(item) {
       pStat.lastVisit = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       stats.totalVisits += 1;
       saveStats();
-      if (window.cloudStats && window.cloudStats.trackProductView) window.cloudStats.trackProductView(item, sessionSource);
+      sendCloudStat("trackProductView", item, sessionSource);
       if (typeof gtag === "function" && window.GA_MEASUREMENT_ID !== "G-XXXXXXXXXX") {
         gtag("event", "view_item", {
           item_id: item.id,
@@ -4299,7 +4321,7 @@ function autoClassifyWeapon(item) {
       pStat.lastVisit = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
       stats.waClicksTotal = (stats.waClicksTotal || 0) + 1;
       saveStats();
-      if (window.cloudStats && window.cloudStats.trackWhatsAppClick) window.cloudStats.trackWhatsAppClick(item, sessionSource);
+      sendCloudStat("trackWhatsAppClick", item, sessionSource);
       if (typeof gtag === "function" && window.GA_MEASUREMENT_ID !== "G-XXXXXXXXXX") {
         gtag("event", "generate_lead", {
           event_category: "WhatsApp",
